@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use candle_core::{Device, Module, Result, Tensor};
 use candle_nn::ops::{sdpa, softmax_last_dim};
-use candle_nn::{Embedding, LayerNorm, Linear, VarBuilder, embedding, layer_norm_no_bias, linear_no_bias};
+use candle_nn::{Embedding, LayerNorm, Linear, VarBuilder, embedding, linear_no_bias};
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -33,6 +33,14 @@ pub struct Config {
     pub local_rope_theta: f64,
     pub bos_token_id: u32,
     pub eos_token_id: u32,
+}
+
+/// ModernBERT's norms have no bias, but Candle runs its fused kernel only with one: pass a zero bias. Without
+/// it, a norm is about eight ops, three of them on the strided Metal kernels.
+fn layer_norm_no_bias(size: usize, eps: f64, vb: VarBuilder) -> Result<LayerNorm> {
+    let weight = vb.get(size, "weight")?;
+    let bias = weight.zeros_like()?;
+    Ok(LayerNorm::new(weight, bias, eps))
 }
 
 struct RotaryEmbedding {
