@@ -16,16 +16,26 @@ const SCORE_BUDGET: usize = 256 << 20;
 /// (tokens × 2 × intermediate × f32) near 150 MiB whatever the mix of candidate lengths in a request.
 const BATCH_TOKENS: usize = 16_384;
 
+/// Padded tokens a batch needs before a longer candidate may open the next one: below this, padding costs
+/// less than running another batch.
+const SPLIT_TOKENS: usize = 256;
+
 /// Candidate indices grouped into batches whose padded size (count × longest) stays within `budget`.
-/// Sorting by length keeps short candidates out of long candidates' padding; a candidate longer than
-/// the budget runs alone.
+/// Sorting by length keeps short candidates out of long candidates' padding, and a batch of at least
+/// `SPLIT_TOKENS` takes no candidate longer than 1.5× its shortest; a candidate longer than the budget
+/// runs alone.
 fn batches(lens: &[usize], budget: usize) -> Vec<Vec<usize>> {
     let mut order: Vec<usize> = (0..lens.len()).collect();
     order.sort_by_key(|&i| lens[i]);
     let mut batches: Vec<Vec<usize>> = Vec::new();
     for i in order {
         match batches.last_mut() {
-            Some(b) if (b.len() + 1) * lens[i] <= budget => b.push(i),
+            Some(b)
+                if (b.len() + 1) * lens[i] <= budget
+                    && (2 * lens[i] <= 3 * lens[b[0]] || b.len() * lens[b[b.len() - 1]] < SPLIT_TOKENS) =>
+            {
+                b.push(i)
+            }
             _ => batches.push(vec![i]),
         }
     }
@@ -246,6 +256,14 @@ mod tests {
             assert!(b.len() * t <= BATCH_TOKENS, "batch of {} × {t}", b.len());
         }
         assert_eq!(batches(&[BATCH_TOKENS + 1], BATCH_TOKENS), vec![vec![0]]);
+    }
+
+    #[test]
+    fn long_candidates_do_not_pad_many_short_ones() {
+        let sizes = |lens: &[usize]| batches(lens, BATCH_TOKENS).iter().map(Vec::len).collect::<Vec<_>>();
+        assert_eq!(sizes(&[[10; 40].as_slice(), &[30; 8]].concat()), [40, 8]);
+        assert_eq!(sizes(&[[10; 40].as_slice(), &[15; 8]].concat()), [48], "similar lengths share a batch");
+        assert_eq!(sizes(&[[10; 4].as_slice(), &[30; 2]].concat()), [6], "a small batch is not worth splitting");
     }
 
     /// Bytes of the buffer that x keeps alive.
