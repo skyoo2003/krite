@@ -274,7 +274,7 @@ impl ModernBert {
     /// Additive sliding-window mask of the local layers for one sequence of s tokens, in the weight dtype,
     /// laid out by `mask`.
     pub fn band(&self, s: usize, dev: &Device) -> Result<Tensor> {
-        // ponytail: dense O(S²) band mask, (~270 MB at 8192 tokens) for the whole encode; windowed kernel later
+        // ponytail: dense O(S²) band mask (~270 MB at 8192 tokens) for the whole encode; windowed kernel later
         let w = self.half_window;
         let band: Vec<f32> =
             (0..s).flat_map(|i| (0..s).map(move |j| if i.abs_diff(j) > w { f32::NEG_INFINITY } else { 0.0 })).collect();
