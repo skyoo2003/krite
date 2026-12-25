@@ -9,6 +9,7 @@ on:
     branches: [main]
   pull_request:
 permissions: {contents: read}
+env: {UV_PYTHON: "3.13"}  # uv takes the newest Python otherwise, and the locked torch and pyarrow have no 3.15 wheels
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true

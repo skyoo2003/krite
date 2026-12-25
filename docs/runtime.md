@@ -55,11 +55,11 @@ The encoder code is adapted from candle-transformers 0.11.0 (MIT OR Apache-2.0).
 4. Build one input per candidate: `<bos> instructions \n name[: desc] <eos>` (JSON instructions and descriptions as their JCS string; absent instructions as nothing), at most 32 tokens, with up to 14 kept for the criterion. Instructions are tokenized once per question, so tokenization work is linear in the request body (a 256 KiB instruction with 255 criteria tokenizes in under 50 ms). Look up each candidate's lower-layer states in the candidate cache; misses run the lower 14 layers together. In the top 8 layers every candidate attends to the state memory and to its own tokens, never to other candidates, at positions after the state; a masked mean plus a question-type embedding goes to the scorer. Question ids never reach the model.
 5. Softmax per question with the bucket temperature from `krite.json`, then build Choice / Score / Noul answers. Choice ties go to the smallest name in codepoint order.
 
-**State cache.** The key is `sha256(model id, tokenizer version, canonical state)`; the tokenizer version is a hash of `tokenizer.json`, so a model or tokenizer change invalidates every entry. The cache is bounded by bytes (`--state-cache-mb`, default 1024 MiB; a 512-token state takes 12 MiB, so the default holds about 85 of them) and evicts the least recently used state. Concurrency is one request at a time (a single lock around the runtime).
+**State cache.** The key is `sha256(model id, tokenizer version, canonical state)`; the tokenizer version is a hash of `tokenizer.json`, so a model or tokenizer change invalidates every entry. The cache is bounded by bytes (`--state-cache-mb`, default 1024 MiB; a 512-token state takes 12 MiB, so the default holds about 85 of them), charges what a state really holds (its tensors are copied into buffers of exactly their size), and evicts the least recently used state. Concurrency is one request at a time (a single lock around the runtime).
 
 **Candidate cache.** Lower-layer states depend only on a candidate's token ids, so they are cached under `sha256(ids)` within `--candidate-cache-mb` (default 64 MiB; a 32-token candidate takes 48 KiB). Each cached entry owns its storage, copied out of the batch it was computed in, so the budget bounds the memory it holds. The cache changes no output: with both caches off, every probability is identical (below).
 
-**Limits** (Protocol v1 §4): 64 questions, 255 criteria per question, 4 MiB body, 8192 encoder tokens per state, `<bos>` and `<eos>` included (so up to 8190 content tokens), and 65,536 tokens of candidate input per request. Candidates run sorted by length in batches of at most 16,384 padded tokens, in the lower and the top layers (and, in the top layers, at most 256 MiB of attention scores), so a request of many short candidates and one long one does not pad every candidate to the longest: such a request (5,721 candidates, 52 questions) peaks at 4.9 GiB physical footprint, against 9.7 GiB with one batch.
+**Limits** (Protocol v1 §4): 64 questions, 255 criteria per question, 4 MiB body, 8192 encoder tokens per state, `<bos>` and `<eos>` included (so up to 8190 content tokens), and 65,536 tokens of candidate input per request. Candidates run sorted by length in batches of at most 16,384 padded tokens, in the lower and the top layers (and, in the top layers, at most 256 MiB of attention scores), so a request of many short candidates and one long one does not pad every candidate to the longest: such a request (5,721 candidates, 52 questions) peaked at 4.9 GiB physical footprint, against 9.7 GiB with one batch (measured before the next rule). A batch of at least 256 padded tokens also takes no candidate longer than 1.5× its shortest.
 
 **Headers.** Every response carries `x-krite-request-id` and `x-typesafe-request-id` (same value). A 200 from `/v1/systemone` also carries `x-krite-state-cache: hit|miss` and `x-krite-timing: tokenize=…;encode=…;decide=…;calibrate=…` in milliseconds.
 
@@ -113,6 +113,19 @@ Written down before any runtime optimization step was measured. Each step rewrit
 | MLP gate and up stacked into one batched matmul | decide 30 questions 103.0 → 102.6 ms (−0.4%) | within ±3% | rejected |
 
 Each row compares the binary before and after the step, run back to back; R1 passed for every step.
+
+### Norms, batches, and cached buffers (2026-12-25)
+
+Each row compares the commit before and after the step on the same trained weights (`r0`, the v1 recipe retrained; the v1 export was not on the machine). The binaries ran interleaved in one session: 6 rounds of 10 runs each, load average about 1, no thermal warning. R1 passed at every step, with the ignored tests run on `r0`; the torch probe moved from 3.8e-6 to 6.7e-6 at the norm step. R3 (the HTTP cells and the release gate) has not run on these commits.
+
+| Step | Target before → after | Other p50s | Result |
+|---|---|---|---|
+| Cached tensors copied into buffers of exactly their size | `krite serve` growth over 30 distinct states, `--state-cache-mb 512`: 1,805 → 501 MB | `encode_ms` +2.4%, others within ±0.3% | kept |
+| Bias-free norms on Candle's fused kernel (a zero bias) | `encode_ms` 59.3 → 42.6 ms (−28.0%) | 1 question −17.2%, 10 questions −22.5%, 30 questions −23.4% | kept |
+| Batches split by candidate length | 30 questions, every 4th long: 142.3 → 95.6 ms (−32.8%) | within ±0.3% at equal lengths | kept |
+| Local mask shared across heads | mask memory for one sequence is S² instead of heads × S² floats (computed, not measured) | `encode_ms` −1.1%, others within ±0.3% | kept |
+
+Over all steps, `encode_ms` went from 57.9 to 42.2 ms, and 30 questions from 101.8 to 78.1 ms. `bench-decide --long-every N` times requests of mixed question lengths; questions of equal length never split a batch. The rows, including the mixed-length ones, are in `decide.jsonl` with `"model":"r0"`.
 
 ## Measured
 

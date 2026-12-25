@@ -67,12 +67,21 @@ pub fn bench_ids(n: usize) -> Vec<u32> {
 }
 
 /// Choice candidates for `questions` questions of `options` options each, for model-layer timing; keep
-/// in sync with `latency_request` in `benchmarks/krite_bench/data.py`.
-pub fn bench_candidates(b: &CandleBackend, questions: usize, options: usize) -> anyhow::Result<Vec<Candidate>> {
+/// in sync with `latency_request` in `benchmarks/krite_bench/data.py`. Every `long_every`-th question (0:
+/// none) has instructions that fill the candidate token limit.
+pub fn bench_candidates(
+    b: &CandleBackend,
+    questions: usize,
+    options: usize,
+    long_every: usize,
+) -> anyhow::Result<Vec<Candidate>> {
     let criteria: Vec<(String, Option<String>)> = (0..options).map(|j| (format!("option {j}"), None)).collect();
     let mut cands = Vec::new();
     for i in 0..questions {
-        let ins = format!("Question {i}: which option fits the text best?");
+        let mut ins = format!("Question {i}: which option fits the text best?");
+        if long_every > 0 && i % long_every == 0 {
+            ins += &" Read the whole text before you answer.".repeat(4);
+        }
         cands.extend(b.candidate_ids(&ins, &criteria)?.into_iter().map(|ids| Candidate { kind: "choice", ids }));
     }
     Ok(cands)
