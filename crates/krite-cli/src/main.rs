@@ -76,6 +76,9 @@ struct BenchDecide {
     questions: Vec<usize>,
     #[arg(long, default_value_t = 4)]
     options: usize,
+    /// Make every N-th question long, to time requests of mixed question lengths; 0 keeps them all short
+    #[arg(long, default_value_t = 0)]
+    long_every: usize,
     #[arg(long, default_value_t = 5)]
     warmup: usize,
     #[arg(long, default_value_t = 50)]
@@ -140,7 +143,7 @@ fn bench_decide(a: &BenchDecide) -> anyhow::Result<()> {
     let state = b.encode(&ids)?;
     let mut results = BTreeMap::new();
     for &q in &a.questions {
-        let cands = bench_candidates(&b, q, a.options)?;
+        let cands = bench_candidates(&b, q, a.options, a.long_every)?;
         for _ in 0..a.warmup.max(1) {
             b.energies(&state, &cands)?;
         }
@@ -165,7 +168,7 @@ fn bench_decide(a: &BenchDecide) -> anyhow::Result<()> {
         "{}",
         json!({
             "label": a.label, "commit": commit, "backend": b.backend_name(), "precision": "fp32",
-            "state_tokens": a.state_tokens, "options": a.options, "encode_ms": encode_ms, "results": results,
+            "state_tokens": a.state_tokens, "options": a.options, "long_every": a.long_every, "encode_ms": encode_ms, "results": results,
         })
     );
     Ok(())
