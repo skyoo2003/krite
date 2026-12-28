@@ -130,91 +130,94 @@ You define the questions and their candidates in each request.
 
 ## Results
 
-Every value is `TBD` until the final model is trained and measured. The release gate will be set with those results.
+Krite is `TBD` until the final model is trained and measured. The release gate will be set with those results. The numbers for the other models are published scores from the [Decision Index](https://huggingface.co/spaces/multimodalart/jev-decision-index) 0.4.1 (data of 2026-12-21), not measurements by this project. Their other cells are `TBD` until they are measured.
 
-| Metric | Better | `Krite-1.0-0.15B` | Jev | Laya | cbjev | Kev-0.8B | SemIf (Qwen3-0.6B) |
-|---|---|---:|---:|---:|---:|---:|---:|
-| Decision Index, Full score | higher | TBD | TBD | TBD | TBD | TBD | TBD |
-| Decision Index, public score | higher | TBD | TBD | TBD | TBD | TBD | TBD |
-| Knowledge & Reasoning (11 benchmarks) | higher | TBD | TBD | TBD | TBD | TBD | TBD |
-| Language Understanding (9 benchmarks) | higher | TBD | TBD | TBD | TBD | TBD | TBD |
-| Retrieval & Classification (6 benchmarks) | higher | TBD | TBD | TBD | TBD | TBD | TBD |
-| Tools & Automation (5 benchmarks) | higher | TBD | TBD | TBD | TBD | TBD | TBD |
-| Arts & Human Taste (6 benchmarks) | higher | TBD | TBD | TBD | TBD | TBD | TBD |
-| Calibration error (ECE) | lower | TBD | TBD | TBD | TBD | TBD | TBD |
-| Brier score | lower | TBD | TBD | TBD | TBD | TBD | TBD |
-| Option-order flip rate | lower | TBD | TBD | TBD | TBD | TBD | TBD |
-| Question interference, max deviation | lower | TBD | TBD | TBD | TBD | TBD | TBD |
-| Latency, cold state, 1 question, p50 | lower | TBD | TBD | TBD | TBD | TBD | TBD |
-| Latency, warm state, 1 question, p50 | lower | TBD | TBD | TBD | TBD | TBD | TBD |
-| Throughput, warm state, 30 questions | higher | TBD | TBD | TBD | TBD | TBD | TBD |
+| Metric | Better | `Krite-1.0-0.15B` | Jev 1.16 | Laya | Kev-0.8B |
+|---|---|---:|---:|---:|---:|
+| Decision Index, Full score | higher | TBD | 66.25 | 9.21 | 16.30 |
+| Decision Index, public score | higher | TBD | 64.57 | 6.19 | 16.78 |
+| Knowledge & Reasoning (11 benchmarks) | higher | TBD | 60.54 | 2.90 | 6.97 |
+| Language Understanding (9 benchmarks) | higher | TBD | 63.30 | 10.05 | 14.23 |
+| Retrieval & Classification (6 benchmarks) | higher | TBD | 65.75 | 7.15 | 22.13 |
+| Tools & Automation (5 benchmarks) | higher | TBD | 79.90 | 5.82 | 35.52 |
+| Arts & Human Taste (6 benchmarks) | higher | TBD | 47.88 | 3.47 | 3.80 |
+| Calibration error (ECE) | lower | TBD | 0.088 | 0.140 | 0.040 |
+| Brier score | lower | TBD | 0.343 | 0.721 | 0.604 |
+| Option-order flip rate | lower | TBD | TBD | TBD | TBD |
+| Question interference, max deviation | lower | TBD | TBD | TBD | TBD |
+| Latency, cold state, 1 question, p50 | lower | TBD | TBD | TBD | TBD |
+| Latency, warm state, 1 question, p50 | lower | TBD | TBD | TBD | TBD |
+| Throughput, warm state, 30 questions | higher | TBD | TBD | TBD | TBD |
 
-- **Decision Index.** The [Decision Index](https://huggingface.co/spaces/multimodalart/jev-decision-index) is the community leaderboard for Jev-like models. This table follows edition 0.4.1. The public score averages 37 benchmarks in five areas after a correction for chance. The Full score comes from private tests that only the leaderboard's maintainers run.
-- **Models.** [Laya](https://github.com/NandhaKishorM/laya), [cbjev](https://github.com/tomek7667/cbjev), [Kev-0.8B](https://github.com/jaredpalmer/kev), and [SemIf](https://github.com/TheoLeeCJ/SemIf-OpenJev) are open and run on the same machine as Krite. Jev is TypeSafe's hosted API, so its latency includes the network.
-- **Method.** The [benchmark spec](https://github.com/skyoo2003/krite/blob/main/docs/benchmark-spec.md) defines the calibration, order, interference, and speed measurements.
+- **Decision Index.** It is the community leaderboard for Jev-like models. The public score is a weighted average of 37 benchmarks in five areas after a correction for chance, so 0 is random guessing and 100 is perfect. The Full score comes from private tests that only the leaderboard's maintainers run.
+- **Calibration.** ECE and Brier score come from the same leaderboard. It computes them on 32 benchmarks, or 31 for Jev.
+- **Models.** [Laya](https://github.com/NandhaKishorM/laya) is the English checkpoint with 421M parameters. [Kev-0.8B](https://github.com/jaredpalmer/kev) is the leaderboard entry "Kev 0.8B r15". Jev 1.16 is TypeSafe's hosted API.
+- **Order, interference, and speed.** The [benchmark spec](https://github.com/skyoo2003/krite/blob/main/docs/benchmark-spec.md) defines these measurements.
 
 <details>
 <summary><b>All 37 public Decision Index benchmarks</b></summary>
 
-| Area | Benchmark | Metric | `Krite-1.0-0.15B` | Jev | Laya | cbjev | Kev-0.8B | SemIf (Qwen3-0.6B) |
-|---|---|---|---:|---:|---:|---:|---:|---:|
-| Knowledge & Reasoning | GPQA Diamond | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Knowledge & Reasoning | GSM8K | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Knowledge & Reasoning | ChessBench | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Knowledge & Reasoning | MuSR | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Knowledge & Reasoning | SATA-Bench | Exact match | TBD | TBD | TBD | TBD | TBD | TBD |
-| Knowledge & Reasoning | CRUXEval | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Knowledge & Reasoning | CLadder | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Knowledge & Reasoning | HLE | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Knowledge & Reasoning | MMLU-Pro | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Knowledge & Reasoning | BBH | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Knowledge & Reasoning | WinoGrande | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Language Understanding | ContractNLI | Macro-F1 | TBD | TBD | TBD | TBD | TBD | TBD |
-| Language Understanding | ANLI | Macro-F1 | TBD | TBD | TBD | TBD | TBD | TBD |
-| Language Understanding | HellaSwag | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Language Understanding | ACOS | F1 per review | TBD | TBD | TBD | TBD | TBD | TBD |
-| Language Understanding | FinEntity | Macro-F1 | TBD | TBD | TBD | TBD | TBD | TBD |
-| Language Understanding | iSarcasmEval | F1, sarcastic class | TBD | TBD | TBD | TBD | TBD | TBD |
-| Language Understanding | VAST | Macro-F1 | TBD | TBD | TBD | TBD | TBD | TBD |
-| Language Understanding | NLI4CT | Macro-F1 | TBD | TBD | TBD | TBD | TBD | TBD |
-| Language Understanding | RAGTruth | F1, hallucinated class | TBD | TBD | TBD | TBD | TBD | TBD |
-| Retrieval & Classification | BANKING77 † | Macro-F1 | TBD | TBD | TBD | TBD | TBD | TBD |
-| Retrieval & Classification | CLINC150 † | Macro-F1 | TBD | TBD | TBD | TBD | TBD | TBD |
-| Retrieval & Classification | BRIGHT | nDCG@10 | TBD | TBD | TBD | TBD | TBD | TBD |
-| Retrieval & Classification | Amazon ESCI | Macro-F1 | TBD | TBD | TBD | TBD | TBD | TBD |
-| Retrieval & Classification | PhishNChips | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Retrieval & Classification | HoVer | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Tools & Automation | BFCL | Exact match | TBD | TBD | TBD | TBD | TBD | TBD |
-| Tools & Automation | ToolRet | nDCG@10 | TBD | TBD | TBD | TBD | TBD | TBD |
-| Tools & Automation | API-Bank | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Tools & Automation | Home appliances | Exact match | TBD | TBD | TBD | TBD | TBD | TBD |
-| Tools & Automation | When2Call | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Arts & Human Taste | BPoMP | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Arts & Human Taste | Humicroedit | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Arts & Human Taste | POP909 | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Arts & Human Taste | cfcolor | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Arts & Human Taste | Habermas | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Arts & Human Taste | New Yorker | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
+These are raw scores from 0 to 1, before the correction for chance. An unanswered request counts as wrong. Source: [Decision Index 0.4.1](https://huggingface.co/spaces/multimodalart/jev-decision-index).
+
+| Area | Benchmark | Metric | `Krite-1.0-0.15B` | Jev 1.16 | Laya | Kev-0.8B |
+|---|---|---|---:|---:|---:|---:|
+| Knowledge & Reasoning | GPQA Diamond | Accuracy | TBD | 0.755 | 0.276 | 0.332 |
+| Knowledge & Reasoning | GSM8K | Accuracy | TBD | 0.861 | 0.169 | 0.190 |
+| Knowledge & Reasoning | ChessBench | Accuracy | TBD | 0.176 | 0.077 | 0.079 |
+| Knowledge & Reasoning | MuSR | Accuracy | TBD | 0.666 | 0.432 | 0.489 |
+| Knowledge & Reasoning | SATA-Bench | Exact match | TBD | 0.341 | 0.003 | 0.090 |
+| Knowledge & Reasoning | CRUXEval | Accuracy | TBD | 0.865 | 0.402 | 0.377 |
+| Knowledge & Reasoning | CLadder | Accuracy | TBD | 0.899 | 0.529 | 0.505 |
+| Knowledge & Reasoning | HLE | Accuracy | TBD | 0.198 | 0.140 | 0.138 |
+| Knowledge & Reasoning | MMLU-Pro | Accuracy | TBD | 0.849 | 0.136 | 0.223 |
+| Knowledge & Reasoning | BBH | Accuracy | TBD | 0.943 | 0.341 | 0.414 |
+| Knowledge & Reasoning | WinoGrande | Accuracy | TBD | 0.912 | 0.505 | 0.528 |
+| Language Understanding | ContractNLI | Macro-F1 | TBD | 0.742 | 0.287 | 0.409 |
+| Language Understanding | ANLI | Macro-F1 | TBD | 0.785 | 0.487 | 0.336 |
+| Language Understanding | HellaSwag | Accuracy | TBD | 0.945 | 0.331 | 0.429 |
+| Language Understanding | ACOS | F1 per review | TBD | 0.278 | 0.035 | 0.099 |
+| Language Understanding | FinEntity | Macro-F1 | TBD | 0.888 | 0.610 | 0.714 |
+| Language Understanding | iSarcasmEval | F1, sarcastic class | TBD | 0.556 | 0.149 | 0.199 |
+| Language Understanding | VAST | Macro-F1 | TBD | 0.763 | 0.405 | 0.406 |
+| Language Understanding | NLI4CT | Macro-F1 | TBD | 0.870 | 0.477 | 0.559 |
+| Language Understanding | RAGTruth | F1, hallucinated class | TBD | 0.752 | 0.488 | 0.462 |
+| Retrieval & Classification | BANKING77 † | Macro-F1 | TBD | 0.804 | 0.143 | 0.776 |
+| Retrieval & Classification | CLINC150 † | Macro-F1 | TBD | 0.909 | 0.032 | 0.150 |
+| Retrieval & Classification | BRIGHT | nDCG@10 | TBD | 0.482 | 0.199 | 0.318 |
+| Retrieval & Classification | Amazon ESCI | Macro-F1 | TBD | 0.565 | 0.244 | 0.229 |
+| Retrieval & Classification | PhishNChips | Accuracy | TBD | 0.849 | 0.501 | 0.516 |
+| Retrieval & Classification | HoVer | Accuracy | TBD | 0.819 | 0.557 | 0.510 |
+| Tools & Automation | BFCL | Exact match | TBD | 0.976 | 0.381 | 0.705 |
+| Tools & Automation | ToolRet | nDCG@10 | TBD | 0.658 | 0.127 | 0.517 |
+| Tools & Automation | API-Bank | Accuracy | TBD | 0.870 | 0.114 | 0.437 |
+| Tools & Automation | Home appliances | Exact match | TBD | 0.773 | 0.000 | 0.000 |
+| Tools & Automation | When2Call | Accuracy | TBD | 0.801 | 0.119 | 0.432 |
+| Arts & Human Taste | BPoMP | Accuracy | TBD | 0.939 | 0.514 | 0.470 |
+| Arts & Human Taste | Humicroedit | Accuracy | TBD | 0.606 | 0.472 | 0.509 |
+| Arts & Human Taste | POP909 | Accuracy | TBD | 0.350 | 0.047 | 0.014 |
+| Arts & Human Taste | cfcolor | Accuracy | TBD | 0.655 | 0.509 | 0.536 |
+| Arts & Human Taste | Habermas | Accuracy | TBD | 0.468 | 0.334 | 0.334 |
+| Arts & Human Taste | New Yorker | Accuracy | TBD | 0.920 | 0.271 | 0.278 |
 
 </details>
 
 <details>
 <summary><b>Other benchmarks that Jev-like projects report</b></summary>
 
-| Benchmark | Metric | `Krite-1.0-0.15B` | Jev | Laya | cbjev | Kev-0.8B | SemIf (Qwen3-0.6B) |
-|---|---|---:|---:|---:|---:|---:|---:|
-| typed-decisions | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| AG News | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| DAIR Emotion | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| BoolQ † | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| MMLU | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| Prompt injections | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| SST-5 | QWK | TBD | TBD | TBD | TBD | TBD | TBD |
-| Amazon Reviews, 6 languages | QWK | TBD | TBD | TBD | TBD | TBD | TBD |
-| MASSIVE intent, 10 languages † | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
-| XNLI, 8 languages | Accuracy | TBD | TBD | TBD | TBD | TBD | TBD |
+| Benchmark | Metric | `Krite-1.0-0.15B` | Jev 1.16 | Laya | Kev-0.8B |
+|---|---|---:|---:|---:|---:|
+| typed-decisions | Accuracy | TBD | TBD | TBD | TBD |
+| AG News | Accuracy | TBD | TBD | TBD | TBD |
+| DAIR Emotion | Accuracy | TBD | TBD | TBD | TBD |
+| BoolQ † | Accuracy | TBD | TBD | TBD | TBD |
+| MMLU | Accuracy | TBD | 0.922 | 0.307 | 0.457 |
+| Prompt injections | Accuracy | TBD | TBD | TBD | TBD |
+| SST-5 | QWK | TBD | TBD | TBD | TBD |
+| Amazon Reviews, 6 languages | QWK | TBD | TBD | TBD | TBD |
+| MASSIVE intent, 10 languages † | Accuracy | TBD | TBD | TBD | TBD |
+| XNLI, 8 languages | Accuracy | TBD | TBD | TBD | TBD |
 
-QWK is quadratic weighted kappa, the agreement with the true level on an ordered scale.
+The MMLU scores also come from the [Decision Index 0.4.1](https://huggingface.co/spaces/multimodalart/jev-decision-index), which reports MMLU outside its index. QWK is quadratic weighted kappa, the agreement with the true level on an ordered scale.
 
 </details>
 
