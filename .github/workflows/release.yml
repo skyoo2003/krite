@@ -1,5 +1,5 @@
 # Publishes one package per tag, `<package>-vX.Y.Z`, after checking the tag against the package's
-# manifest. Every package has its own version line; the procedure is in RELEASING.md.
+# manifest. Every package has its own version line; the procedure is in docs/releasing.md.
 # Both registries use Trusted Publishing; a rerun skips a version that is already published. `krite`
 # (python/) ships wheels (macOS arm64, Linux x86_64) and an sdist that embed the crates at the tag.
 name: release

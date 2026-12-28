@@ -1,5 +1,5 @@
 {
-  "model": "krite-0.15b-v1",
+  "model": "Krite-1.0-0.15B",
   "answers": {
     "route": {
       "type": "choice",

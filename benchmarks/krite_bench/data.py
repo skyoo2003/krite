@@ -126,7 +126,7 @@ def suites() -> list[Suite]:
 
 
 def bucket(qtype: str, k: int) -> str:
-    """Calibration bucket from the ARCHITECTURE.md Glossary table."""
+    """Calibration bucket from the docs/architecture.md Glossary table."""
     if qtype == "noul":
         return "noul"
     if qtype == "choice":

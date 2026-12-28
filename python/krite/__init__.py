@@ -2,7 +2,7 @@
 
     import krite
 
-    k = krite.Krite("krite-0.15b-v1")  # a model directory, e.g. from `hf download skyoo2003/krite-0.15b-v1`
+    k = krite.Krite("Krite-1.0-0.15B")  # a model directory, e.g. from `hf download skyoo2003/Krite-1.0-0.15B`
     r = k.decide({
         "state": "Hi, I was charged twice for my March subscription.",
         "questions": {"refund_requested": {"type": "noul"}},

@@ -115,7 +115,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", type=Path, required=True)
     ap.add_argument("--out", type=Path, help="default: <ckpt>/candle")
-    ap.add_argument("--model-id", default="krite-0.15b-v0")
+    ap.add_argument("--model-id", default="Krite-0.0-0.15B")
     ap.add_argument("--calibration", type=Path, help="calibration.jsonl from krite-bench quality")
     ap.add_argument("--engine", default="krite-raw", help="engine whose temperatures to ship; must serve --raw")
     a = ap.parse_args()

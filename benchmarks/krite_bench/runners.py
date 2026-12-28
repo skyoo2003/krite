@@ -186,7 +186,7 @@ def _probs_by_name(r) -> dict[str, float]:
 
 
 def run_invariance(engine: str, suite_ids: list[str], n: int = 100, out: Path = RESULTS_DIR) -> None:
-    """Option-order invariance on choice suites (ARCHITECTURE I1); other suite types are skipped.
+    """Option-order invariance on choice suites (docs/architecture.md I1); other suite types are skipped.
 
     The full-permutation flip rate covers every non-identity order (or the seeded sample when K > 5);
     the reverse flip rate reuses the reversed order from that set, or calls it once more when sampled out.

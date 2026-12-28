@@ -1,8 +1,8 @@
-//! `temperature[type][cardinality_bucket]` calibration (ARCHITECTURE.md Glossary).
+//! `temperature[type][cardinality_bucket]` calibration (docs/architecture.md Glossary).
 
 use std::collections::HashMap;
 
-/// Every bucket name, in ARCHITECTURE.md Glossary order.
+/// Every bucket name, in docs/architecture.md Glossary order.
 pub const BUCKETS: [&str; 11] = [
     "choice/2",
     "choice/3",

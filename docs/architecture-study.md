@@ -4,7 +4,7 @@ Does the Krite decision tower (state encoded once, candidates scored independent
 the quality of a joint encoder that reads question, options, and state together, while answering
 repeated questions on the same state much faster? This study trains both designs and ten tower
 variants from the same initialization on the same data, measures them with the baseline harness, and
-applies a decision rule fixed before the runs. Terms follow [ARCHITECTURE.md](../ARCHITECTURE.md).
+applies a decision rule fixed before the runs. Terms follow [architecture.md](architecture.md).
 
 ## Arms
 

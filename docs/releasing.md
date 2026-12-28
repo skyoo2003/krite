@@ -1,7 +1,7 @@
 # Releasing
 
 Every package has its own version and is released by its own tag, `<package>-vX.Y.Z`. Pushing the
-tag runs [`.github/workflows/release.yml`](.github/workflows/release.yml): it checks the tag
+tag runs [`.github/workflows/release.yml`](../.github/workflows/release.yml): it checks the tag
 against the package's manifest and publishes that one package with Trusted Publishing.
 
 | Package | Registry | Tag | Version in | Depends on |
@@ -17,7 +17,7 @@ against the package's manifest and publishes that one package with Trusted Publi
 
 Crate-to-crate requirements live in the root `Cargo.toml` (`[workspace.dependencies]`, e.g.
 `krite-core = { path = "crates/krite-core", version = "0.1.0" }`). `krite-train` requires
-`krite-bench>=0.1,<0.2` in `training/pyproject.toml`. The model (`krite-0.15b-v1` on the Hugging
+`krite-bench>=0.1,<0.2` in `training/pyproject.toml`. The model (`Krite-1.0-0.15B` on the Hugging
 Face Hub) is not versioned with any package; it is uploaded by `scripts/publish-model.sh`. The `krite`
 wheels and sdist embed the crates at the tagged commit (`python/` is the `krite-py` workspace member,
 never published to crates.io), so no crate release has to come first.

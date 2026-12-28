@@ -3,7 +3,7 @@
 The joint arm (B) encodes one sequence per question. Tower arms (D) encode the state once and keep the
 state memory in an LRU cache keyed by the canonical state; late-interaction arms also cache each
 candidate's lower-layer states by its token ids. `--no-state-cache` turns both caches off so a hit and a
-miss can be compared (ARCHITECTURE.md I3).
+miss can be compared (docs/architecture.md I3).
 """
 
 from __future__ import annotations

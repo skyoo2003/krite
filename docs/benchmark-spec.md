@@ -1,6 +1,6 @@
 # Krite Benchmark Spec
 
-Rules for measuring Krite and baseline engines under identical conditions. The primary measurement platform is Apple Silicon (MacBook Air 13, M4, 16GB, fanless). Terms follow [ARCHITECTURE.md](../ARCHITECTURE.md).
+Rules for measuring Krite and baseline engines under identical conditions. The primary measurement platform is Apple Silicon (MacBook Air 13, M4, 16GB, fanless). Terms follow [architecture.md](architecture.md).
 
 ## 1. Environment record
 
@@ -79,7 +79,7 @@ Auxiliary cells for cbjev comparison: state ~500 tokens × questions {1, 10, 30}
 - NLL
 - multi-class Brier
 
-Report overall and per calibration bucket (see Calibration in the ARCHITECTURE.md Glossary). The split used to fit the calibrator must be separate from the evaluation split. Re-measure every metric for each quantized variant.
+Report overall and per calibration bucket (see Calibration in the architecture.md Glossary). The split used to fit the calibrator must be separate from the evaluation split. Re-measure every metric for each quantized variant.
 
 ## 10. Selectivity
 

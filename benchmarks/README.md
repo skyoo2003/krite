@@ -26,10 +26,10 @@ An engine needs a name and a port; start it yourself before measuring:
 ```toml
 [krite-v1]
 port = 8147
-model = "krite-0.15b-v1"
+model = "Krite-1.0-0.15B"
 backend = "candle-metal"
 precision = "fp32"
-start = "krite serve --port 8147 --model /path/to/krite-0.15b-v1"
+start = "krite serve --port 8147 --model /path/to/Krite-1.0-0.15B"
 ```
 
 ## Commands

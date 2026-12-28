@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-Krite is an open decision model that judges without generating text. It encodes the state once, independently of any question, and caches it across requests. It then scores the candidates of runtime-defined Choice/Score/Noul questions with one shared scorer. The output is a calibrated probability distribution over the candidates, and the wire format is Jev-compatible ([Protocol v1](docs/protocol/v1.md)). The model is multilingual: state, instructions, and criteria may be in any supported language.
+Krite is an open decision model that judges without generating text. It encodes the state once, independently of any question, and caches it across requests. It then scores the candidates of runtime-defined Choice/Score/Noul questions with one shared scorer. The output is a calibrated probability distribution over the candidates, and the wire format is Jev-compatible ([Protocol v1](protocol/v1.md)). The model is multilingual: state, instructions, and criteria may be in any supported language.
 
 ```text
 State ──► State Encoder ──► State Memory (H_state) ──┐   cache key:
@@ -20,7 +20,7 @@ Question q + Criterion c_i ──► Decision Tower ◄──────┘
                         Choice / Score / Noul answer
 ```
 
-**Decision tower.** The [architecture study](docs/architecture-study.md) accepted late interaction inside the encoder (`late8`) over the joint Laya-style encoder. Each candidate is the text `"{instructions}\n{name}[: {desc}]"`, tokenized with bos/eos and cut to 32 tokens. It runs the lower encoder layers (0–13 of mmBERT-small's 22) alone. In the top 8 layers its tokens attend to their own tokens and to the state's keys and values at that layer, with the pretrained attention weights and RoPE positions continuing after the state. A masked mean over the candidate's tokens plus a question-type embedding goes to an MLP scorer that gives `e_i`. State Memory is therefore the state's rotated keys and values in the top 8 layers. The state is still encoded once and never sees questions. A candidate's lower-layer states depend only on its text, so they can be cached as well. Candidates never attend to each other, so isolation and option-order invariance hold by construction.
+**Decision tower.** The [architecture study](architecture-study.md) accepted late interaction inside the encoder (`late8`) over the joint Laya-style encoder. Each candidate is the text `"{instructions}\n{name}[: {desc}]"`, tokenized with bos/eos and cut to 32 tokens. It runs the lower encoder layers (0–13 of mmBERT-small's 22) alone. In the top 8 layers its tokens attend to their own tokens and to the state's keys and values at that layer, with the pretrained attention weights and RoPE positions continuing after the state. A masked mean over the candidate's tokens plus a question-type embedding goes to an MLP scorer that gives `e_i`. State Memory is therefore the state's rotated keys and values in the top 8 layers. The state is still encoded once and never sees questions. A candidate's lower-layer states depend only on its text, so they can be cached as well. Candidates never attend to each other, so isolation and option-order invariance hold by construction.
 
 ## 2. Glossary
 
@@ -45,7 +45,7 @@ In this document and everywhere under `docs/`, these terms have only the meaning
   | 5 | `choice/9+` | 11 | `score/6+` |
   | 6 | `noul` | | |
 
-- **Cold / Warm**: Cold is a state cache miss (the encoder runs). Warm is a cache hit (only the decision tower runs). Same definition as in [benchmark-spec](docs/benchmark-spec.md).
+- **Cold / Warm**: Cold is a state cache miss (the encoder runs). Warm is a cache hit (only the decision tower runs). Same definition as in [benchmark-spec](benchmark-spec.md).
 
 ## 3. Primitives → internal representation
 
@@ -79,7 +79,7 @@ Three independent axes:
 
 - **Protocol**: major version in the URL path (`/v1`). Backward-compatible field additions only revise the documentation. Breaking changes go to `/v2`.
 - **Runtime**: crate/package semver `0.x`.
-- **Model**: `krite-<size>-v<N>[+<quant>]` (e.g. `krite-0.15b-v1`, `krite-0.15b-v1+int8`). One unit bundles weights, calibrator, and tokenizer. The response `model` field returns the exact id.
+- **Model**: `Krite-<version>-<size>[-<appendix>]` (e.g. `Krite-1.0-0.15B`, `Krite-1.0-0.15B-int8`). The version is `<major>.<minor>`, without a `v`. The size ends in a capital `B` (billions of parameters). Ids are case-sensitive. The appendix names a variant, such as a quantization. One unit bundles weights, calibrator, and tokenizer. The response `model` field returns the exact id. Measurements recorded before this rule keep their original ids, in the form `krite-<size>-v<N>` (e.g. `krite-0.15b-v0`).
 
 The state cache key includes the model id and tokenizer version, so replacing the model invalidates the cache automatically.
 

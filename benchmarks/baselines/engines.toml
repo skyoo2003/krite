@@ -97,7 +97,7 @@ backend = "candle-metal"
 precision = "fp32"
 start = "../../target/release/krite serve --port 8138 --model ../../training/ckpt/late8/candle --raw"
 
-# Both caches off (state memory and candidate lower layers): cache hit vs. miss (ARCHITECTURE.md I3).
+# Both caches off (state memory and candidate lower layers): cache hit vs. miss (docs/architecture.md I3).
 [krite-nocache]
 port = 8137
 venv = false
