@@ -116,7 +116,7 @@ Each row compares the binary before and after the step, run back to back; R1 pas
 
 ### Norms, batches, and cached buffers (2026-12-25)
 
-Each row compares the commit before and after the step on the same trained weights (`r0`, the v1 recipe retrained; the v1 export was not on the machine). The binaries ran interleaved in one session: 6 rounds of 10 runs each, load average about 1, no thermal warning. R1 passed at every step, with the ignored tests run on `r0`; the torch probe moved from 3.8e-6 to 6.7e-6 at the norm step. R3 (the HTTP cells and the release gate) has not run on these commits.
+Each row compares the commit before and after the step on the same trained weights (`r0`, the v1 recipe retrained; the v1 export was not on the machine). The binaries ran interleaved in one session: 6 rounds of 10 runs each, load average about 1, no thermal warning. R1 passed at every step, with the ignored tests run on `r0`; the torch probe moved from 3.8e-6 to 6.7e-6 at the norm step. R3 ran on `r0` after the last step (below).
 
 | Step | Target before → after | Other p50s | Result |
 |---|---|---|---|
@@ -126,6 +126,24 @@ Each row compares the commit before and after the step on the same trained weigh
 | Local mask shared across heads | mask memory for one sequence is S² instead of heads × S² floats (computed, not measured) | `encode_ms` −1.1%, others within ±0.3% | kept |
 
 Over all steps, `encode_ms` went from 57.9 to 42.2 ms, and 30 questions from 101.8 to 78.1 ms. `bench-decide --long-every N` times requests of mixed question lengths; questions of equal length never split a batch. The rows, including the mixed-length ones, are in `decide.jsonl` with `"model":"r0"`.
+
+**R3 over HTTP (2026-12-27 and 2026-12-28).** `main` against the last step, both serving `r0` with `--state-cache-mb 512`. The latency cells alternate between the two servers. No call failed, and no thermal warning was recorded. R3 has not run on the published v1 weights, and the raw HTTP rows are not committed.
+
+| Cell, 512-token state, K = 4 | Before p50 | After p50 | Change |
+|---|---|---|---|
+| warm, 1 question | 6.83 ms | 5.83 ms | −14.6% |
+| warm, 10 questions | 35.1 ms | 27.8 ms | −20.9% |
+| warm, 30 questions | 108.2 ms | 84.2 ms | −22.2% |
+| cold, 1 question | 70.4 ms | 52.5 ms | −25.4% |
+| cold, 10 questions | 98.6 ms | 74.6 ms | −24.3% |
+| cold, 30 questions | 181.0 ms | 139.2 ms | −23.1% |
+
+- **Parity.** Probabilities on the four cache suites: max \|Δ\| 4.4e-6 (limit 1e-4). Cache on vs. off: 0.
+- **Invariants.** Option-order flips 0 with max deviation 0 (agnews and massive-ko, 100 cases each); interference 8.7e-7 (limit 1e-5).
+- **Release gate, latency rows.** All pass: warm 5.83 ms (≤ 10), cold 52.5 ms (≤ 210), 356 decisions/s at 30 questions (≥ 175). The accuracy and calibration rows were not rerun.
+- **Sustained, 10 minutes, 1 question.** p50 6.92 ms, last minute 7.04 ms. Per-minute p50 rose from 5.6 to about 7.0 ms in the first four minutes and then stayed there. Only the new binary ran this cell.
+
+**Batch split values.** 1.5× and 256 tokens stay. The alternatives were no split, 128 tokens, 512 tokens, and 1.25×, over ten cells of mixed question lengths (4 rounds of 8 runs). A change needed a cell at least 3% faster and none more than 3% slower. Each alternative had a slower cell: no split +31.7%, 128 tokens +14.9%, 512 tokens +22.0%, 1.25× +10.5%. The current values varied more between rounds than most alternatives, by up to 26%, so smaller differences in this comparison are not reliable. In at least one cell per alternative, every round was slower than every round of the current values.
 
 ## Measured
 
