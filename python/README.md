@@ -4,13 +4,13 @@ The [Krite](https://github.com/skyoo2003/krite) decision runtime in process: Pro
 
 ```bash
 pip install krite
-hf download skyoo2003/krite-0.15b-v1 --local-dir krite-0.15b-v1
+hf download skyoo2003/Krite-1.0-0.15B --local-dir Krite-1.0-0.15B
 ```
 
 ```python
 import krite
 
-k = krite.Krite("krite-0.15b-v1")
+k = krite.Krite("Krite-1.0-0.15B")
 r = k.decide(
     {
         "state": [

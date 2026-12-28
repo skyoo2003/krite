@@ -1,4 +1,4 @@
-//! Late-interaction decision tower (ARCHITECTURE.md §1); a port of `LateModel` in
+//! Late-interaction decision tower (docs/architecture.md §1); a port of `LateModel` in
 //! training/krite_train/model.py. Candidates run the lower encoder layers alone. In the top layers their
 //! tokens attend to their own tokens and to the state's keys and values at that layer, at positions after
 //! the state. A masked mean plus a question-type embedding goes to an MLP scorer.

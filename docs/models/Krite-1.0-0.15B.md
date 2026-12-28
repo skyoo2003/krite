@@ -7,7 +7,7 @@ tags: [krite, decision-model, calibration, late-interaction, candle]
 datasets: [mteb/banking77, clinc/clinc_oos, mteb/amazon_massive_intent, fancyzhx/dbpedia_14, google/boolq, stanfordnlp/snli, google/civil_comments, Davlan/sib200, nyu-mll/multi_nli, google-research-datasets/paws-x, google-research-datasets/go_emotions]
 ---
 
-# krite-0.15b-v1
+# Krite-1.0-0.15B
 
 **Release. This model passes every Krite release gate: macro QWK 0.575 against a baseline of 0.377 (+52.5% improvement over cbjev 0.4B),
 macro accuracy 0.787 (unweighted suite macro accuracy 0.829, exceeding cbjev's 0.803), and temperature-scaled ECE 0.059.
@@ -34,7 +34,7 @@ candidate and never generates text. It is served by the Rust runtime
   yielding state-of-the-art zero-shot cross-lingual transfer (Massive average 0.880, Banking77 0.885, Amazon score QWK 0.583).
 - **Calibration**: one temperature per bucket (below).
 
-Details: [ARCHITECTURE.md](https://github.com/skyoo2003/krite/blob/main/ARCHITECTURE.md),
+Details: [docs/architecture.md](https://github.com/skyoo2003/krite/blob/main/docs/architecture.md),
 [docs/runtime.md](https://github.com/skyoo2003/krite/blob/main/docs/runtime.md).
 
 ## Use
@@ -43,8 +43,8 @@ This is not a `transformers` model: the weights use the Krite runtime's key name
 
 ```bash
 cargo install krite-cli
-hf download skyoo2003/krite-0.15b-v1 --local-dir krite-0.15b-v1
-krite serve --model krite-0.15b-v1        # 127.0.0.1:8110; Metal when available, else CPU
+hf download skyoo2003/Krite-1.0-0.15B --local-dir Krite-1.0-0.15B
+krite serve --model Krite-1.0-0.15B        # 127.0.0.1:8110; Metal when available, else CPU
 
 curl -s http://127.0.0.1:8110/v1/systemone -H 'content-type: application/json' -d '{
   "state": "I was charged twice for my subscription this month. Please refund one of the payments.",

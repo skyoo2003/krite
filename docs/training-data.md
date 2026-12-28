@@ -5,7 +5,7 @@ The [architecture study](architecture-study.md) fixed the model: `late8`, late i
 already meets the latency, invariance, and calibration targets. It does not meet the accuracy target
 on 11 of 28 suites. This document is the recipe search for the release model: which training data,
 which loss, and how many epochs. Each choice is decided by a rule fixed before its training runs.
-Terms follow [ARCHITECTURE.md](../ARCHITECTURE.md).
+Terms follow [architecture.md](architecture.md).
 
 Two mixtures are built by `krite_train.data`. `study` is the architecture study's mixture, frozen
 (32,000 examples, sha256 `50496145fdff…` at seed 13) so that every study arm stays reproducible.

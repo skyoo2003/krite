@@ -228,7 +228,7 @@ def summarize(qtype: str, preds: list[dict]) -> dict:
 
 
 def pooled_calibration(suite_preds: dict[str, tuple[list[dict], int]]) -> dict[str, dict]:
-    """One temperature per calibration bucket, shared by every suite in it (ARCHITECTURE.md Glossary).
+    """One temperature per calibration bucket, shared by every suite in it (docs/architecture.md Glossary).
 
     suite_preds: {suite_id: (preds, n_cases)} for one calibrator (one engine model); preds are
     [{probs, gold, names, bucket, index}] for successful cases, `index` being the case position in the

@@ -1,6 +1,6 @@
 # Krite Runtime
 
-The Rust runtime serves [Protocol v1](protocol/v1.md) on `POST /v1/systemone`, plus `GET /v1/models` for the Jev SDK. It encodes each state once, independently of any question, keeps the resulting state memory in a cross-request cache, and scores every candidate with the late-interaction decision tower that the [architecture study](architecture-study.md) accepted (`late8`). Terms follow [ARCHITECTURE.md](../ARCHITECTURE.md).
+The Rust runtime serves [Protocol v1](protocol/v1.md) on `POST /v1/systemone`, plus `GET /v1/models` for the Jev SDK. It encodes each state once, independently of any question, keeps the resulting state memory in a cross-request cache, and scores every candidate with the late-interaction decision tower that the [architecture study](architecture-study.md) accepted (`late8`). Terms follow [architecture.md](architecture.md).
 
 The model behind it is `krite-0.15b-v0`: the study's `late8` checkpoint (mmBERT-small, 32,000 training examples, seed 13) with per-bucket temperatures. It is a pre-release model; quality numbers are the study's, not a release claim. Its successor `krite-0.15b-v1` (`late8-broad`: the same architecture on the broad training mixture, [training-data.md](training-data.md)) passes every release gate except accuracy (macro accuracy 0.783 vs. 0.795, macro QWK 0.273 vs. 0.357) and ships as a pre-release with that gap stated; serve it with `--model training/ckpt/late8-broad/candle`. The optimized runtime is measured on v1 first; the tables after it are v0's on the earlier binary.
 
@@ -17,7 +17,7 @@ The model behind it is `krite-0.15b-v0`: the study's `late8` checkpoint (mmBERT-
 
 ## Build and serve
 
-Install from the registries: `cargo install krite-cli` and `hf download skyoo2003/krite-0.15b-v1 --local-dir krite-0.15b-v1`, then `krite serve --model krite-0.15b-v1` ([model card](https://huggingface.co/skyoo2003/krite-0.15b-v1)). Building from source:
+Install from the registries: `cargo install krite-cli` and `hf download skyoo2003/Krite-1.0-0.15B --local-dir Krite-1.0-0.15B`, then `krite serve --model Krite-1.0-0.15B` ([model card](https://huggingface.co/skyoo2003/Krite-1.0-0.15B)). Building from source:
 
 ```bash
 (cd training && uv run python -m krite_train.export --ckpt ckpt/late8)   # model directory, once
@@ -89,7 +89,7 @@ with TypeSafeClient(api_key="any", base_url="http://127.0.0.1:8110") as client:
 ```python
 import krite
 
-k = krite.Krite("krite-0.15b-v1", device="auto", state_cache_mb=1024, candidate_cache_mb=64, raw=False)
+k = krite.Krite("Krite-1.0-0.15B", device="auto", state_cache_mb=1024, candidate_cache_mb=64, raw=False)
 r = k.decide({"state": "I was charged twice.", "questions": {"refund": {"type": "noul"}}})
 ```
 

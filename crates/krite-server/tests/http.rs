@@ -72,7 +72,7 @@ async fn protocol_errors() {
 
     let q = json!({"q": {"type": "noul", "instructions": "i"}});
     let (status, _, body) =
-        post(&app, json!({"model": "krite-0.15b-v1", "state": "s", "questions": q}).to_string()).await;
+        post(&app, json!({"model": "Krite-1.0-0.15B", "state": "s", "questions": q}).to_string()).await;
     unprocessable(status, &body, "unknown_model");
 }
 

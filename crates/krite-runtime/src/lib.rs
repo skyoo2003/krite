@@ -1,4 +1,4 @@
-//! Request pipeline (ARCHITECTURE.md §1): canonical state → tokenize → state cache → encode on a miss
+//! Request pipeline (docs/architecture.md §1): canonical state → tokenize → state cache → encode on a miss
 //! → one energy per candidate → softmax → calibration → Choice / Score / Noul answers.
 
 pub mod cache;
@@ -89,7 +89,7 @@ fn internal(e: anyhow::Error) -> ApiError {
     ApiError::internal(format!("{e:#}"))
 }
 
-/// Normalized-entropy confidence (ARCHITECTURE.md Glossary); 1.0 when K = 1.
+/// Normalized-entropy confidence (docs/architecture.md Glossary); 1.0 when K = 1.
 pub fn confidence(p: &[f64]) -> f64 {
     if p.len() == 1 {
         return 1.0;
