@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use candle_core::{Device, Module, Result, Tensor};
 use candle_nn::ops::{sdpa, softmax_last_dim};
-use candle_nn::{Embedding, LayerNorm, Linear, VarBuilder, embedding, layer_norm_no_bias, linear_no_bias};
+use candle_nn::{Embedding, LayerNorm, Linear, VarBuilder, embedding, linear_no_bias};
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -33,6 +33,14 @@ pub struct Config {
     pub local_rope_theta: f64,
     pub bos_token_id: u32,
     pub eos_token_id: u32,
+}
+
+/// ModernBERT's norms have no bias, but Candle runs its fused kernel only with one: pass a zero bias. Without
+/// it, a norm is about eight ops, three of them on the strided Metal kernels.
+fn layer_norm_no_bias(size: usize, eps: f64, vb: VarBuilder) -> Result<LayerNorm> {
+    let weight = vb.get(size, "weight")?;
+    let bias = weight.zeros_like()?;
+    Ok(LayerNorm::new(weight, bias, eps))
 }
 
 struct RotaryEmbedding {
@@ -266,7 +274,7 @@ impl ModernBert {
     /// Additive sliding-window mask of the local layers for one sequence of s tokens, in the weight dtype,
     /// laid out by `mask`.
     pub fn band(&self, s: usize, dev: &Device) -> Result<Tensor> {
-        // ponytail: dense O(S²) band mask, expanded per head (~1.6 GB at 8192 tokens) for the whole encode; windowed kernel later
+        // ponytail: dense O(S²) band mask (~270 MB at 8192 tokens) for the whole encode; windowed kernel later
         let w = self.half_window;
         let band: Vec<f32> =
             (0..s).flat_map(|i| (0..s).map(move |j| if i.abs_diff(j) > w { f32::NEG_INFINITY } else { 0.0 })).collect();
@@ -276,10 +284,14 @@ impl ModernBert {
     /// An additive mask broadcastable to (heads, b, s, s), in the layout attention reads. The fused Metal
     /// kernel reads a dense mask with heads folded into its batch, (1, heads·b, s, s); expanding it once
     /// per call instead of in every layer saves a strided copy per layer (1.4 ms per local layer at 512
-    /// tokens). The CPU path broadcasts as it adds.
+    /// tokens). For one sequence only the head axis repeats, and the kernel takes a stride of 0 there, so the
+    /// mask stays a view. The CPU path broadcasts as it adds.
     pub fn mask(&self, m: &Tensor, b: usize, s: usize) -> Result<Tensor> {
         if !m.device().is_metal() {
             return Ok(m.clone());
+        }
+        if b == 1 {
+            return m.broadcast_as((1, self.heads, s, s));
         }
         m.broadcast_as((self.heads, b, s, s))?.contiguous()?.reshape((1, self.heads * b, s, s))
     }
