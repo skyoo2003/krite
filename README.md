@@ -130,7 +130,7 @@ You define the questions and their candidates in each request.
 
 ## Results
 
-Krite is `TBD` until the final model is trained and measured. The release gate will be set with those results. The numbers for the other models are published scores from the [Decision Index](https://huggingface.co/spaces/multimodalart/jev-decision-index) 0.4.1 (data of 2026-12-21), not measurements by this project. Their other cells are `TBD` until they are measured.
+Krite is `TBD` until the final model is trained and measured. The release gate will be set with those results. The numbers for the other models are published scores from the [Decision Index](https://huggingface.co/spaces/multimodalart/jev-decision-index) 0.4.1 (data of 2026-12-21), not measurements by this project.
 
 | Metric | Better | `Krite-1.0-0.15B` | Jev 1.16 | Laya | Kev-0.8B |
 |---|---|---:|---:|---:|---:|
@@ -143,16 +143,10 @@ Krite is `TBD` until the final model is trained and measured. The release gate w
 | Arts & Human Taste (6 benchmarks) | higher | TBD | 47.88 | 3.47 | 3.80 |
 | Calibration error (ECE) | lower | TBD | 0.088 | 0.140 | 0.040 |
 | Brier score | lower | TBD | 0.343 | 0.721 | 0.604 |
-| Option-order flip rate | lower | TBD | TBD | TBD | TBD |
-| Question interference, max deviation | lower | TBD | TBD | TBD | TBD |
-| Latency, cold state, 1 question, p50 | lower | TBD | TBD | TBD | TBD |
-| Latency, warm state, 1 question, p50 | lower | TBD | TBD | TBD | TBD |
-| Throughput, warm state, 30 questions | higher | TBD | TBD | TBD | TBD |
 
 - **Decision Index.** It is the community leaderboard for Jev-like models. The public score is a weighted average of 37 benchmarks in five areas after a correction for chance, so 0 is random guessing and 100 is perfect. The Full score comes from private tests that only the leaderboard's maintainers run.
 - **Calibration.** ECE and Brier score come from the same leaderboard. It computes them on 32 benchmarks, or 31 for Jev.
 - **Models.** [Laya](https://github.com/NandhaKishorM/laya) is the English checkpoint with 421M parameters. [Kev-0.8B](https://github.com/jaredpalmer/kev) is the leaderboard entry "Kev 0.8B r15". Jev 1.16 is TypeSafe's hosted API.
-- **Order, interference, and speed.** The [benchmark spec](https://github.com/skyoo2003/krite/blob/main/docs/benchmark-spec.md) defines these measurements.
 
 <details>
 <summary><b>All 37 public Decision Index benchmarks</b></summary>
@@ -198,26 +192,6 @@ These are raw scores from 0 to 1, before the correction for chance. An unanswere
 | Arts & Human Taste | cfcolor | Accuracy | TBD | 0.655 | 0.509 | 0.536 |
 | Arts & Human Taste | Habermas | Accuracy | TBD | 0.468 | 0.334 | 0.334 |
 | Arts & Human Taste | New Yorker | Accuracy | TBD | 0.920 | 0.271 | 0.278 |
-
-</details>
-
-<details>
-<summary><b>Other benchmarks that Jev-like projects report</b></summary>
-
-| Benchmark | Metric | `Krite-1.0-0.15B` | Jev 1.16 | Laya | Kev-0.8B |
-|---|---|---:|---:|---:|---:|
-| typed-decisions | Accuracy | TBD | TBD | TBD | TBD |
-| AG News | Accuracy | TBD | TBD | TBD | TBD |
-| DAIR Emotion | Accuracy | TBD | TBD | TBD | TBD |
-| BoolQ † | Accuracy | TBD | TBD | TBD | TBD |
-| MMLU | Accuracy | TBD | 0.922 | 0.307 | 0.457 |
-| Prompt injections | Accuracy | TBD | TBD | TBD | TBD |
-| SST-5 | QWK | TBD | TBD | TBD | TBD |
-| Amazon Reviews, 6 languages | QWK | TBD | TBD | TBD | TBD |
-| MASSIVE intent, 10 languages † | Accuracy | TBD | TBD | TBD | TBD |
-| XNLI, 8 languages | Accuracy | TBD | TBD | TBD | TBD |
-
-The MMLU scores also come from the [Decision Index 0.4.1](https://huggingface.co/spaces/multimodalart/jev-decision-index), which reports MMLU outside its index. QWK is quadratic weighted kappa, the agreement with the true level on an ordered scale.
 
 </details>
 
