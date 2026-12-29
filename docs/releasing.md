@@ -12,13 +12,11 @@ against the package's manifest and publishes that one package with Trusted Publi
 | `krite-server` | crates.io | `krite-server-vX.Y.Z` | `crates/krite-server/Cargo.toml` | core, runtime |
 | `krite-cli` | crates.io | `krite-cli-vX.Y.Z` | `crates/krite-cli/Cargo.toml` | runtime, candle, server |
 | `krite-bench` | PyPI | `krite-bench-vX.Y.Z` | `benchmarks/pyproject.toml` | — |
-| `krite-train` | PyPI | `krite-train-vX.Y.Z` | `training/pyproject.toml` | krite-bench |
+| `krite-train` | PyPI | `krite-train-vX.Y.Z` | `training/pyproject.toml` | — |
 | `krite` | PyPI (wheels) | `krite-vX.Y.Z` | `python/pyproject.toml` | runtime, candle (built in) |
 
 Crate-to-crate requirements live in the root `Cargo.toml` (`[workspace.dependencies]`, e.g.
-`krite-core = { path = "crates/krite-core", version = "0.1.0" }`). `krite-train` requires
-`krite-bench>=0.1,<0.2` in `training/pyproject.toml`. The model (`Krite-1.0-0.15B` on the Hugging
-Face Hub) is not versioned with any package; it is uploaded by `scripts/publish-model.sh`. The `krite`
+`krite-core = { path = "crates/krite-core", version = "0.1.0" }`). The `krite`
 wheels and sdist embed the crates at the tagged commit (`python/` is the `krite-py` workspace member,
 never published to crates.io), so no crate release has to come first.
 
@@ -43,8 +41,7 @@ requirement in `[workspace.dependencies]` fails every dependent with
    - the package's `version` in its manifest;
    - for a crate: run `cargo check --workspace` and commit the updated `Cargo.lock` (the release
      job publishes with `--locked`);
-   - for a Python package: run `uv lock` in its directory, and in `training/` too when `krite-bench`
-     changed.
+   - for a Python package: run `uv lock` in its directory.
 2. Merge it after CI passes.
 3. Tag the merge commit on `main` and push the tag:
    ```bash
@@ -78,9 +75,6 @@ Tags: `krite-core-v0.2.0`, then `krite-runtime-v0.2.0`, then `krite-candle-v0.2.
 `krite-server-v0.2.0`, then `krite-cli-v0.2.0`. The versions need not match; they match here
 because each one was a minor bump.
 
-For Python, release `krite-bench` first. A `krite-bench` minor (`0.2.0`) needs a `krite-train`
-release that widens its range (`krite-bench>=0.2,<0.3`) only when `krite-train` uses the new API.
-
 ## Reruns and mistakes
 
 - A failed run (network, registry outage): `gh run rerun <run-id> --failed`. Both jobs skip a version
@@ -101,4 +95,3 @@ release that widens its range (`krite-bench>=0.2,<0.3`) only when `krite-train` 
 4. PyPI allows a pending publisher with a given owner, repo, workflow, and environment for one
    project at a time. Add it for `krite-bench` (environment `pypi`), push `krite-bench-v0.1.0`, then
    add it for `krite-train` and push `krite-train-v0.1.0`, then for `krite` and push `krite-v0.1.0`.
-5. Model: `uvx --from huggingface_hub hf auth login`, then `scripts/publish-model.sh`.

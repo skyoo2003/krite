@@ -1,6 +1,6 @@
 [package]
 name = "krite-runtime"
-description = "Krite request pipeline: Backend trait, cross-request state cache, calibration"
+description = "Krite runtime"
 version = "0.2.0"
 edition.workspace = true
 license.workspace = true
@@ -9,8 +9,3 @@ readme.workspace = true
 
 [dependencies]
 krite-core.workspace = true
-anyhow.workspace = true
-sha2.workspace = true
-
-[dev-dependencies]
-serde_json.workspace = true

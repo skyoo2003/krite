@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Formats, lints, and tests the Rust workspace. Tests that need model weights are #[ignore]d;
-# run them with: cargo test -p krite-candle --release -- --ignored
+# Formats, lints, and tests the Rust workspace.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 cargo fmt --all --check
