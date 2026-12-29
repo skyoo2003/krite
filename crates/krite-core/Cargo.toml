@@ -1,12 +1,8 @@
 [package]
 name = "krite-core"
-description = "Krite Protocol v1 types and validation (no ML dependencies)"
+description = "Krite core types"
 version = "0.2.0"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 readme.workspace = true
-
-[dependencies]
-serde.workspace = true
-serde_json.workspace = true

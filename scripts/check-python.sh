@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Builds the Python extension (python/, PyPI `krite`) into its venv and tests it against a tiny random
-# model the tests write; no weights or network needed.
+# Builds the Python extension (python/, PyPI `krite`) into its venv, then lints and tests it.
 set -euo pipefail
 cd "$(dirname "$0")/../python"
 uv sync --quiet

@@ -1,15 +1,12 @@
 # Runs the repository checks (scripts/check-*.sh) on pushes to main and on pull requests.
-# compat drives a weight-free server through the official Jev SDK (compat/jev). binding builds the PyO3
-# extension (python/) and tests it against a tiny random model.
-# macOS arm64, the development platform: the Metal features compile; tests needing a GPU or model
-# weights stay #[ignore]d. The network-marked bench tests download the mmBERT tokenizer.
+# binding builds the PyO3 extension (python/) and tests it.
 name: ci
 on:
   push:
     branches: [main]
   pull_request:
 permissions: {contents: read}
-env: {UV_PYTHON: "3.13"}  # uv takes the newest Python otherwise, and the locked torch and pyarrow have no 3.15 wheels
+env: {UV_PYTHON: "3.13"}
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -27,19 +24,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [spec, bench, train]
+        check: [bench, train]
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.2.0
       - run: scripts/check-${{ matrix.check }}.sh
-  compat:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - uses: astral-sh/setup-uv@v10.2.0
-      - run: scripts/check-compat.sh
   binding:
     runs-on: macos-latest
     steps:

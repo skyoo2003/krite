@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "krite"
 version = "0.1.0"
-description = "Krite decision runtime in process: Protocol v1 answers from Python, no server"
+description = "Krite Python bindings"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -13,7 +13,6 @@ classifiers = ["Programming Language :: Rust", "Programming Language :: Python :
 
 [project.urls]
 Repository = "https://github.com/skyoo2003/krite"
-Documentation = "https://github.com/skyoo2003/krite/blob/main/docs/runtime.md#python"
 
 [dependency-groups]
 dev = ["maturin>=1.15,<2", "pytest>=8", "ruff>=0.5"]
